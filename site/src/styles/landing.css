@@ -182,40 +182,13 @@
   isolation: isolate;
   text-align: center;
   background:
-    radial-gradient(70% 45% at 50% 58%, rgba(61, 107, 255, 0.34), rgba(28, 60, 196, 0.12) 55%, transparent 80%),
-    linear-gradient(180deg, #05070d 0%, #08102a 38%, #0c1844 62%, var(--bg) 100%);
+    radial-gradient(80% 48% at 50% 62%, rgba(38, 101, 245, 0.85), rgba(0, 72, 200, 0.45) 42%, transparent 78%),
+    linear-gradient(180deg, #05070d 0%, #071334 34%, #0b3bb8 62%, var(--bg) 100%);
 }
 .hero__copy {
   position: relative;
   display: grid;
   justify-items: center;
-}
-.hero__tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  margin-bottom: 28px;
-  padding: 4px 12px 4px 4px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-2);
-  font-size: 13px;
-  text-decoration: none;
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-.hero__tag:hover {
-  border-color: rgba(124, 155, 255, 0.5);
-  color: var(--text);
-}
-.hero__tag-new {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(61, 107, 255, 0.18);
-  color: var(--cobalt-3);
-  font-size: 12px;
-  font-weight: 600;
 }
 .hero__title {
   margin: 0 0 20px;

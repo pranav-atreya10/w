@@ -175,10 +175,6 @@ function Hero() {
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="wrap hero__copy">
-        <a href="#features" className="hero__tag" onClick={(e) => goTo(e, "features")}>
-          <span className="hero__tag-new">New</span> Live scoresheets for every room
-          <ArrowRight size={13} aria-hidden="true" />
-        </a>
         <h1 className="hero__title" id="hero-title">
           Seeds in, standings out.
         </h1>
