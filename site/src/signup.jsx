@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from 'lucide-react';
 import './styles/base.css';
 import './styles/signup.css';
 import Logo from './components/Logo';
-import BracketField from './components/BracketField';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -271,7 +270,6 @@ function Signup() {
         <footer className="auth__foot">© {new Date().getFullYear()} Cobalt · Built for the quiz bowl community</footer>
       </div>
       <aside className="auth__art" aria-hidden="true">
-        <BracketField className="auth__field" />
         <div className="auth__quote">
           <p>Seeds in, standings out.</p>
           <div className="auth__mini">

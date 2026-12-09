@@ -174,88 +174,151 @@
 }
 
 /* ================= HERO ================= */
+/* one still gradient: dark at the top, a cobalt wash behind the app, back to the page colour */
 .hero {
   position: relative;
-  padding-top: clamp(120px, 16vw, 176px);
+  padding-top: clamp(128px, 15vw, 172px);
   overflow: hidden;
   isolation: isolate;
-}
-.hero__field {
-  z-index: -1;
-  height: 100svh;
-  mask-image: linear-gradient(180deg, #000 40%, transparent 92%);
-  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 92%);
-  opacity: 0.85;
-}
-.hero__glow {
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: -260px;
-  width: 1100px;
-  height: 700px;
-  transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(61, 107, 255, 0.32), rgba(61, 107, 255, 0.08) 55%, transparent);
-  filter: blur(10px);
-  pointer-events: none;
+  text-align: center;
+  background:
+    radial-gradient(70% 45% at 50% 58%, rgba(61, 107, 255, 0.34), rgba(28, 60, 196, 0.12) 55%, transparent 80%),
+    linear-gradient(180deg, #05070d 0%, #08102a 38%, #0c1844 62%, var(--bg) 100%);
 }
 .hero__copy {
   position: relative;
+  display: grid;
+  justify-items: center;
+}
+.hero__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 28px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+  font-size: 13px;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.hero__tag:hover {
+  border-color: rgba(124, 155, 255, 0.5);
+  color: var(--text);
+}
+.hero__tag-new {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(61, 107, 255, 0.18);
+  color: var(--cobalt-3);
+  font-size: 12px;
+  font-weight: 600;
 }
 .hero__title {
   margin: 0 0 20px;
-  max-width: 13ch;
-  font-size: clamp(2.75rem, 1.3rem + 5.6vw, 5.4rem);
-  line-height: 0.98;
+  max-width: 14ch;
+  font-size: clamp(2.75rem, 1.3rem + 5.4vw, 5.2rem);
+  line-height: 1;
   letter-spacing: -0.045em;
   font-weight: 620;
   text-wrap: balance;
-}
-.hero__title .w {
-  display: inline-block;
-  background: linear-gradient(180deg, #fff 35%, #b9c5e6 95%);
+  background: linear-gradient(180deg, #fff 40%, #b9c5e6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   padding-bottom: 0.06em;
-  will-change: transform, filter;
 }
 .hero__lede {
   margin: 0 0 32px;
-  max-width: 50ch;
+  max-width: 52ch;
   color: var(--text-2);
   font-size: clamp(16px, 15px + 0.35vw, 18.5px);
   line-height: 1.55;
+  text-wrap: pretty;
 }
 .hero__ctas {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
 }
+.hero__copy > * {
+  animation: hero-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hero__copy > :nth-child(2) { animation-delay: 0.05s; }
+.hero__copy > :nth-child(3) { animation-delay: 0.1s; }
+.hero__copy > :nth-child(4) { animation-delay: 0.15s; }
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
 
-/* the tilted app */
+/* the app sits flat under the copy and fades out at the bottom */
 .stage {
   position: relative;
-  margin-top: clamp(56px, 8vw, 88px);
+  margin-top: clamp(56px, 7vw, 80px);
   padding-inline: var(--gutter);
-  perspective: 1600px;
-  perspective-origin: 50% 0%;
-}
-.stage::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 45%;
-  background: linear-gradient(180deg, transparent, var(--bg) 92%);
-  pointer-events: none;
+  animation: hero-in 0.8s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .stage__plane {
-  max-width: 1240px;
+  max-width: 1200px;
   margin-inline: auto;
-  transform-origin: 50% 0%;
-  transform: rotateX(24deg) rotateZ(-7deg) rotateY(9deg) scale(0.94);
-  transform-style: preserve-3d;
-  will-change: transform;
+  mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+}
+
+/* moderators' cursors: each one marks who just entered a score */
+.app__main {
+  position: relative;
+}
+.mod-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cursor-in 0.25s ease both;
+}
+.mod-cursor svg {
+  flex: none;
+  transition: transform 0.12s ease;
+}
+.mod-cursor.is-clicking svg {
+  transform: scale(0.85);
+}
+.mod-cursor span {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--mod);
+  color: #05070d;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mod-cursor.is-flip span {
+  left: auto;
+  right: 4px;
+  top: 20px;
+}
+@keyframes cursor-in {
+  from {
+    opacity: 0;
+  }
+}
+.matches__row.is-editing {
+  box-shadow: inset 2px 0 0 var(--mod);
 }
 
 /* ================= APP MOCK ================= */
@@ -1440,11 +1503,7 @@
   padding-block: clamp(110px, 14vw, 190px);
   text-align: center;
   isolation: isolate;
-}
-.closing__field {
-  z-index: -1;
-  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+  background: radial-gradient(60% 70% at 50% 100%, rgba(61, 107, 255, 0.22), transparent 75%);
 }
 .closing__inner {
   display: grid;
@@ -1595,17 +1654,18 @@
   .hero__ctas .btn {
     flex: 1 1 100%;
   }
-  .stage__plane {
-    transform: none;
-  }
   .rooms {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage__plane {
-    transform: none;
+  .hero__copy > *,
+  .stage {
+    animation: none;
+  }
+  .mod-cursor {
+    display: none;
   }
 }
 

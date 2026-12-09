@@ -5,7 +5,6 @@ import "lenis/dist/lenis.css";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { animate, stagger } from "animejs";
 import {
   ArrowRight,
   Download,
@@ -18,7 +17,6 @@ import {
 import "./styles/base.css";
 import "./styles/landing.css";
 import Logo from "./components/Logo";
-import BracketField from "./components/BracketField";
 import Dashboard from "./components/Dashboard";
 import Features from "./components/Features";
 import Practice from "./components/Practice";
@@ -174,71 +172,15 @@ function Nav() {
 }
 
 function Hero() {
-  const root = useRef(null);
-  useGSAP(
-    () => {
-      if (reduced()) return;
-      // entrance: the words rise out of a soft blur, then the app unfolds from its tilt
-      animate(".hero__title .w", {
-        opacity: { from: 0, to: 1 },
-        y: { from: 18, to: 0 },
-        filter: { from: "blur(10px)", to: "blur(0px)" },
-        duration: 1100,
-        delay: stagger(70, { start: 100 }),
-        ease: "outExpo",
-      });
-      animate(".hero__lede, .hero__ctas", {
-        opacity: { from: 0, to: 1 },
-        y: { from: 12, to: 0 },
-        duration: 900,
-        delay: stagger(90, { start: 520 }),
-        ease: "outExpo",
-      });
-      gsap.from(".stage", {
-        opacity: 0,
-        y: 60,
-        duration: 1.6,
-        delay: 0.55,
-        ease: "expo.out",
-      });
-      // the Linear move: the tilted app flattens as you scroll into it
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 641px)", () => {
-        gsap.fromTo(
-          ".stage__plane",
-          { rotateX: 24, rotateZ: -7, rotateY: 9, scale: 0.94, y: 0 },
-          {
-            rotateX: 0,
-            rotateZ: 0,
-            rotateY: 0,
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".stage",
-              start: "top 85%",
-              end: "center 55%",
-              scrub: 0.6,
-            },
-          },
-        );
-      });
-    },
-    { scope: root },
-  );
-
-  const words = "Seeds in, standings out.".split(" ");
   return (
-    <section className="hero" id="top" ref={root} aria-labelledby="hero-title">
-      <BracketField className="hero__field" />
-      <div className="hero__glow" aria-hidden="true" />
+    <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="wrap hero__copy">
+        <a href="#features" className="hero__tag" onClick={(e) => goTo(e, "features")}>
+          <span className="hero__tag-new">New</span> Live scoresheets for every room
+          <ArrowRight size={13} aria-hidden="true" />
+        </a>
         <h1 className="hero__title" id="hero-title">
-          {words.map((w, i) => (
-            <span key={i}>
-              <span className="w">{w}</span>
-              {i < words.length - 1 ? " " : ""}
-            </span>
-          ))}
+          Seeds in, standings out.
         </h1>
         <p className="hero__lede">
           Quiz bowl tournament software. Draw your format, seed the field,
@@ -543,7 +485,6 @@ function PracticeSection() {
 function Closing() {
   return (
     <section className="closing" aria-labelledby="closing-title">
-      <BracketField className="closing__field" intensity={0.7} />
       <div className="wrap closing__inner">
         <h2 id="closing-title" className="h2">
           Run your next tournament

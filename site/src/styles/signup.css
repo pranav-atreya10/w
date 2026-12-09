@@ -338,9 +338,6 @@
     linear-gradient(180deg, #0a1230, #05070d);
   isolation: isolate;
 }
-.auth__field {
-  z-index: -1;
-}
 .auth__quote {
   position: absolute;
   left: 40px;

@@ -6,7 +6,7 @@ A redesign of the cobaltqb.com home page (quiz bowl tournament software) in a da
 - `signup.html` → `src/signup.jsx`: sign up and sign in (`?mode=signin`).
 
 Built with React + Vite, Lenis (smooth scroll), GSAP + ScrollTrigger + Flip (scroll and reorder motion),
-anime.js (live score numbers, entrances, line drawing) and Three.js (the 3D bracket behind the hero and sign-up page).
+anime.js (live score numbers, entrances, line drawing). The hero background is a still gradient; the only moving parts are live data, such as moderator cursors entering scores.
 Everything respects "reduce motion".
 
 ```bash

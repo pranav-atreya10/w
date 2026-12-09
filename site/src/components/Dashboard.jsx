@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   CalendarDays,
@@ -23,6 +23,16 @@ const ROOMS = [
   { room: '219', a: 'Harbor Hill A', b: 'Maple Grove B', seed: 101, played: 20, s: 0.58 },
   { room: '223', a: 'Eastfield A', b: 'Lakeshore B', seed: 107, played: 5, s: 0.5 }
 ];
+
+// each room has a moderator entering scores from their own device
+const MODS = {
+  '204': { name: 'Priya', color: '#f5b544' },
+  '208': { name: 'Marcus', color: '#3ddc97' },
+  '212': { name: 'Dana', color: '#ff8fb1' },
+  '215': { name: 'Leo', color: '#7c9bff' },
+  '219': { name: 'Sam', color: '#c9a3ff' },
+  '223': { name: 'Jordan', color: '#5ad1e6' }
+};
 
 function initialGames() {
   return ROOMS.map(r => ({ ...r, ...makeGame(r.seed, r.played, r.s) }));
@@ -55,17 +65,48 @@ export default function Dashboard({ live = true }) {
   const [games, setGames] = useState(initialGames);
   const [selected, setSelected] = useState(1);
 
+  const [cursor, setCursor] = useState(null);
+  const mainRef = useRef(null);
+  const rowRefs = useRef([]);
+  const gamesRef = useRef(games);
+  gamesRef.current = games;
+
+  // A moderator's cursor moves to their room's score, then the tossup lands.
+  // The motion shows who changed what, so the live numbers never come from nowhere.
   useEffect(() => {
     if (!live || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => {
-      setGames(prev => {
-        const open = prev.map((g, i) => (g.events.length < TOSSUPS_PER_GAME && !g.protest ? i : -1)).filter(i => i >= 0);
-        if (!open.length) return initialGames();
-        const pick = open[Math.floor(Math.random() * open.length)];
-        return prev.map((g, i) => (i === pick ? { ...g, events: [...g.events, tossup(g.rand, g.strengthA)] } : g));
-      });
-    }, 2200);
-    return () => clearInterval(id);
+    const timers = [];
+    const step = () => {
+      const prev = gamesRef.current;
+      const open = prev.map((g, i) => (g.events.length < TOSSUPS_PER_GAME && !g.protest ? i : -1)).filter(i => i >= 0);
+      if (!open.length) {
+        setCursor(null);
+        setGames(initialGames());
+        return;
+      }
+      const pick = open[Math.floor(Math.random() * open.length)];
+      const row = rowRefs.current[pick];
+      const main = mainRef.current;
+      if (!row || !main) return;
+      const target = row.querySelector('.matches__score') || row;
+      const m = main.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      const mod = MODS[prev[pick].room];
+      setCursor({ i: pick, x: t.left - m.left + t.width * 0.55, y: t.top - m.top + t.height * 0.6, ...mod, flip: t.left - m.left + t.width * 0.55 > m.width - 170, clicking: false });
+      timers.push(
+        setTimeout(() => {
+          setGames(cur => cur.map((g, i) => (i === pick ? { ...g, events: [...g.events, tossup(g.rand, g.strengthA)] } : g)));
+          setCursor(c => c && { ...c, clicking: true });
+        }, 900),
+        setTimeout(() => setCursor(c => c && { ...c, clicking: false }), 1250)
+      );
+    };
+    const id = setInterval(step, 2600);
+    timers.push(setTimeout(step, 900));
+    return () => {
+      clearInterval(id);
+      timers.forEach(clearTimeout);
+    };
   }, [live]);
 
   const sel = games[selected];
@@ -121,7 +162,7 @@ export default function Dashboard({ live = true }) {
         </nav>
       </aside>
 
-      <section className="app__main">
+      <section className="app__main" ref={mainRef}>
         <header className="app__head">
           <div>
             <span className="app__crumb">Prelims</span>
@@ -145,9 +186,10 @@ export default function Dashboard({ live = true }) {
             return (
               <button
                 type="button"
-               
                 key={g.room}
-                className={`matches__row${i === selected ? ' is-selected' : ''}`}
+                ref={el => (rowRefs.current[i] = el)}
+                style={cursor?.i === i ? { '--mod': cursor.color } : undefined}
+                className={`matches__row${i === selected ? ' is-selected' : ''}${cursor?.i === i ? ' is-editing' : ''}`}
                 onClick={() => setSelected(i)}
               >
                 <span className="matches__room">
@@ -170,6 +212,18 @@ export default function Dashboard({ live = true }) {
             );
           })}
         </div>
+        {cursor && (
+          <div
+            className={`mod-cursor${cursor.clicking ? ' is-clicking' : ''}${cursor.flip ? ' is-flip' : ''}`}
+            style={{ '--mod': cursor.color, transform: `translate(${cursor.x}px, ${cursor.y}px)` }}
+            aria-hidden="true"
+          >
+            <svg width="16" height="18" viewBox="0 0 16 18">
+              <path d="M1 1l13 7.2-6 1.3-2.6 5.8L1 1z" fill="var(--mod)" stroke="#05070d" strokeWidth="1.2" strokeLinejoin="round" />
+            </svg>
+            <span>{cursor.name} · Room {games[cursor.i].room}</span>
+          </div>
+        )}
       </section>
 
       <section className="app__detail" aria-hidden="true">
