@@ -20,6 +20,7 @@ import Logo from "./components/Logo";
 import Dashboard from "./components/Dashboard";
 import Features from "./components/Features";
 import Practice from "./components/Practice";
+import ThemeToggle from "./components/ThemeToggle";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -133,6 +134,7 @@ function Nav() {
             </a>
           ))}
         </nav>
+        <ThemeToggle />
         <div className="nav__actions">
           <a href="/signup.html?mode=signin" className="nav__signin">
             Sign in

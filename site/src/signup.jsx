@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from 'lucide-react';
 import './styles/base.css';
 import './styles/signup.css';
 import Logo from './components/Logo';
+import ThemeToggle from './components/ThemeToggle';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -260,9 +261,12 @@ function Signup() {
       <div className="auth__panel">
         <header className="auth__top">
           <Logo href="/" />
-          <a href="/" className="auth__back">
-            <ArrowLeft size={14} aria-hidden="true" /> Home
-          </a>
+          <div className="auth__top-actions">
+            <ThemeToggle />
+            <a href="/" className="auth__back">
+              <ArrowLeft size={14} aria-hidden="true" /> Home
+            </a>
+          </div>
         </header>
         <main className="auth__main">
           <AuthForm />

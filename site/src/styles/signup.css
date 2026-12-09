@@ -13,6 +13,11 @@
   justify-content: space-between;
   align-items: center;
 }
+.auth__top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .auth__back {
   display: inline-flex;
   align-items: center;
@@ -27,7 +32,7 @@
 }
 .auth__back:hover {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--ink), 0.04);
 }
 .auth__main {
   flex: 1;
@@ -80,7 +85,7 @@
   padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--ink), 0.03);
   color: var(--text);
   font: inherit;
   font-size: 15px;
@@ -98,8 +103,8 @@
 }
 .field input:focus {
   border-color: var(--cobalt-2);
-  background: rgba(61, 107, 255, 0.05);
-  box-shadow: 0 0 0 3px rgba(61, 107, 255, 0.22);
+  background: rgba(var(--accent), 0.05);
+  box-shadow: 0 0 0 3px rgba(var(--accent), 0.22);
 }
 .field.has-error input {
   border-color: rgba(255, 107, 107, 0.7);
@@ -115,7 +120,7 @@
   color: var(--muted);
 }
 .field.has-error .field__msg {
-  color: #ff9a9a;
+  color: var(--red-ink);
 }
 .pw {
   position: relative;
@@ -259,8 +264,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid rgba(7, 10, 18, 0.2);
-  border-top-color: #070a12;
+  border: 2px solid color-mix(in srgb, var(--btn-fg) 25%, transparent);
+  border-top-color: var(--btn-fg);
   opacity: 0;
   transform: scale(0.6);
   transition:
@@ -334,8 +339,8 @@
   border-radius: 24px;
   border: 1px solid var(--line);
   background:
-    radial-gradient(80% 60% at 50% 20%, rgba(61, 107, 255, 0.28), transparent 70%),
-    linear-gradient(180deg, #0a1230, #05070d);
+    radial-gradient(90% 60% at 50% 38%, rgba(38, 101, 245, 0.85), rgba(0, 72, 200, 0.4) 48%, transparent 82%),
+    linear-gradient(180deg, #05070d 0%, #071334 40%, #0b3bb8 75%, #071334 100%);
   isolation: isolate;
 }
 .auth__quote {
@@ -357,7 +362,7 @@
   max-width: 360px;
   border-radius: 14px;
   border: 1px solid var(--line-2);
-  background: rgba(7, 10, 20, 0.75);
+  background: rgba(var(--surface), 0.75);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-size: 13px;
@@ -391,4 +396,22 @@
   .auth__art {
     display: none;
   }
+}
+
+/* the art panel stays a cobalt brand panel in both themes */
+:root[data-theme='light'] .auth__art {
+  --text: #ffffff;
+  --text-2: #dfe6ff;
+  --muted: #c3cff5;
+  --line: rgba(255, 255, 255, 0.16);
+  --line-2: rgba(255, 255, 255, 0.22);
+  --ink: 255, 255, 255;
+  --surface: 8, 18, 56;
+  --cobalt-2: #a9bdff;
+  --cobalt-3: #c9d6ff;
+  color: var(--text);
+  border-color: transparent;
+  background:
+    radial-gradient(90% 60% at 50% 30%, rgba(120, 160, 255, 0.55), transparent 75%),
+    linear-gradient(170deg, #2665f5 0%, #1546d0 55%, #0b3bb8 100%);
 }
