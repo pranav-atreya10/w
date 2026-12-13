@@ -101,3 +101,20 @@ footer { padding-top: 10px; }
 @keyframes breathe { 50% { transform: scale(1.12); } }
 @keyframes talk { from { transform: scale(1); } to { transform: scale(1.28); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+button.tag { background: none; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
+.lock { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.lock input {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1px solid #1c2c3d;
+  background: #07111c;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  padding: 0 16px;
+  text-align: center;
+  letter-spacing: 0.2em;
+}
+.lock input:focus { outline: none; border-color: var(--cyan); }
+.end:disabled { opacity: 0.6; }

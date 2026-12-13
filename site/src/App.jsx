@@ -1,7 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { Conversation } from '@elevenlabs/client';
 
-const AGENT_ID = 'agent_1301m9qn6wbyeejaw5zckfyam09x';
+async function getSignedUrl(code) {
+  const r = await fetch('/api/signed-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = new Error(data.error || 'Could not connect.');
+    err.status = r.status;
+    throw err;
+  }
+  return data.signedUrl;
+}
+
+function readCode() {
+  try { return localStorage.getItem('jarvis-code') || ''; } catch { return ''; }
+}
+function saveCode(c) {
+  try { c ? localStorage.setItem('jarvis-code', c) : localStorage.removeItem('jarvis-code'); } catch {}
+}
 
 const LABELS = {
   idle: 'Tap to wake Jarvis',
@@ -12,6 +32,55 @@ const LABELS = {
 };
 
 export default function App() {
+  const [code, setCode] = useState(readCode);
+  if (!code) return <Lock onUnlock={(c) => { saveCode(c); setCode(c); }} />;
+  return <Jarvis code={code} onLock={() => { saveCode(''); setCode(''); }} />;
+}
+
+function Lock({ onUnlock }) {
+  const [val, setVal] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function submit(e) {
+    e.preventDefault();
+    if (!val) return;
+    setBusy(true);
+    setErr('');
+    try {
+      await getSignedUrl(val);
+      onUnlock(val);
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <main className="app idle">
+      <header>
+        <span className="dot" />
+        <h1>J.A.R.V.I.S.</h1>
+        <span className="tag">LOCKED</span>
+      </header>
+      <form className="lock" onSubmit={submit}>
+        <p className="status">Identity check</p>
+        <input
+          type="password"
+          inputMode="text"
+          autoComplete="current-password"
+          placeholder="Passcode"
+          value={val}
+          onChange={(e) => setVal(e.target.value)}
+          autoFocus
+        />
+        {err && <p className="err">{err}</p>}
+        <button className="end" disabled={busy}>{busy ? 'Checking…' : 'Unlock'}</button>
+      </form>
+    </main>
+  );
+}
+
+function Jarvis({ code, onLock }) {
   const [state, setState] = useState('idle');
   const [lines, setLines] = useState([]);
   const [error, setError] = useState('');
@@ -30,8 +99,8 @@ export default function App() {
     try {
       await navigator.mediaDevices.getUserMedia({ audio: true });
       convo.current = await Conversation.startSession({
-        agentId: AGENT_ID,
-        connectionType: 'webrtc',
+        signedUrl: await getSignedUrl(code),
+        connectionType: 'websocket',
         onConnect: () => setState('listening'),
         onDisconnect: () => {
           convo.current = null;
@@ -48,6 +117,7 @@ export default function App() {
         }
       });
     } catch (e) {
+      if (e?.status === 401) return onLock();
       setError(e?.name === 'NotAllowedError' ? 'Microphone access is needed to talk to Jarvis.' : e?.message || 'Could not connect.');
       setState('error');
     }
@@ -67,7 +137,7 @@ export default function App() {
       <header>
         <span className="dot" />
         <h1>J.A.R.V.I.S.</h1>
-        <span className="tag">{live ? 'ONLINE' : 'STANDBY'}</span>
+        <button className="tag" onClick={onLock} aria-label="Lock Jarvis">{live ? 'ONLINE' : 'LOCK'}</button>
       </header>
 
       <section className="stage">
